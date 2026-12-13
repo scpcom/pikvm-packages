@@ -1,4 +1,6 @@
+/packages/ucamera/ucamera.tar.bz2
 /.pi-builder/
 /.build/
 /repos/
 /config.mk
+/.all_targets.mk

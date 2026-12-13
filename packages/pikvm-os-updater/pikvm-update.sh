@@ -75,6 +75,9 @@ if [ -z "$_opt_no_self_update" ]; then
 			_opts="$_opts --no-reboot"
 			trap - ERR
 		fi
+		if [ -n "$_opt_power_off" ]; then
+			_opts="$_opts --power-off"
+		fi
 		pikvm-update $_opts
 		exit $?
 	fi
@@ -101,11 +104,16 @@ if pacman -Q python-periphery >/dev/null 2>&1; then
 	pacman $_remove_yes -Rdd python-periphery
 fi
 
-if pacman -Q python-bcrypt >/dev/null 2>&1; then
-	# Conflicts with kvmd, it needs manual removal for some reason
-	# Also: https://gitlab.archlinux.org/pacman/pacman/-/issues/60
-	pacman $_remove_yes -Rdd python-bcrypt
+if pacman -Q python-raspberry-gpio >/dev/null 2>&1; then
+	pacman $_remove_yes -Rdd python-raspberry-gpio
 fi
+
+# XXX: It's not actual for new KVMD versions
+#if pacman -Q python-bcrypt >/dev/null 2>&1; then
+#	# Conflicts with kvmd, it needs manual removal for some reason
+#	# Also: https://gitlab.archlinux.org/pacman/pacman/-/issues/60
+#	pacman $_remove_yes -Rdd python-bcrypt
+#fi
 
 if [[ "$(vercmp $(pacman -Q linux-firmware-pikvm | awk '{print $2}') 20251021-1)" -lt 0 ]]; then
 	pacman $_remove_yes -Rdd linux-firmware-pikvm
@@ -115,11 +123,13 @@ if ! pacman -Q linux-firmware-pikvm >/dev/null 2>&1; then
 	pacman $_yes -S linux-firmware-pikvm
 fi
 
-# XXX: Don't do this because:
-#   :: wpa_supplicant-pikvm-2:2.10-10 and kvmd-4.119-1 are in conflict. Remove kvmd? [y/N] 
-#if ! pacman -Q wpa_supplicant-pikvm >/dev/null 2>&1; then
-#	pacman $_yes -Sdd wpa_supplicant-pikvm
-#fi
+if pacman -Q wpa_supplicant-pikvm >/dev/null 2>&1; then
+	pacman $_yes -Sdd pikvm-os-raspberrypi wpa_supplicant
+fi
+
+if pacman -Q wiringpi-pikvm >/dev/null 2>&1; then
+	pacman $_yes -Sdd wiringpi
+fi
 
 pacman $_yes -Su
 
@@ -157,7 +167,7 @@ if ! kvmd -m >/dev/null 2>&1; then
 fi
 
 if [ -n "$_opt_power_off" ]; then
-    set +x
+	set +x
 	echo "=============================================================="
 	echo "      Power off requested. We will make it after 30 seconds."
 	echo "            Press Ctrl+C if you don't want this."
