@@ -30,6 +30,8 @@ _variants=(
 
 	v4mini-hdmi:rpi4
 	v4plus-hdmi:rpi4
+
+	nanokvm:pro
 )
 
 
@@ -219,6 +221,8 @@ for _variant in "${_variants[@]}"; do
 	_board=${_variant#*:}
 	_base=${_platform%-*}
 	_video=${_platform#*-}
+	[ $_platform != nanokvm ] || _video=hdmi
+
 	eval "package_kvmd-platform-$_platform-$_board() {
 		cd \"kvmd-$pkgver\"
 
